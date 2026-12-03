@@ -1,0 +1,21 @@
+# Kali worker overlay — gives the sandboxed per-task workers a real pentest
+# toolkit (Dockerfile.kali-worker) instead of the thin default worker.
+#
+# Build the image:   docker compose -f docker-compose.yml -f docker-compose.kali.yml --profile build-only build saintnick-kali-worker
+# Run with it:       docker compose -f docker-compose.yml -f docker-compose.kali.yml up -d
+# (stack it with docker-compose.gpu.yml too for GPU inference.)
+#
+# Same isolation contract as the default worker: uid 10001, read-only rootfs,
+# cap_drop ALL, no-new-privileges, task workspace + per-task internal net only.
+services:
+  saintnick-runner:
+    environment:
+      # point the runner at the Kali worker image for every per-task worker
+      SANTA_WORKER_IMAGE: ${SANTA_WORKER_IMAGE:-saintnick-kali-worker:local}
+
+  saintnick-kali-worker:
+    build:
+      context: .
+      dockerfile: Dockerfile.kali-worker
+    image: saintnick-kali-worker:local
+    profiles: ["build-only"]

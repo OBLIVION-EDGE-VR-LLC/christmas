@@ -1,0 +1,52 @@
+# Saint Nick thin Kali per-task worker image.
+#
+# Drop-in replacement for the default (thin debian) worker, with a curated Kali
+# web/network pentest toolkit so the sandboxed agent actually has tools. Same
+# isolation contract as Dockerfile.worker: runs as uid/gid 10001, read-only
+# rootfs, cap_drop ALL, no-new-privileges, only its task workspace + the per-task
+# internal network. Enable it with docker-compose.kali.yml (sets
+# SANTA_WORKER_IMAGE=saintnick-kali-worker:local on the runner).
+#
+# "Thin" = a focused toolset, not kali-linux-large/everything. Still a few GB,
+# mostly seclists wordlists.
+
+FROM --platform=$BUILDPLATFORM golang:1.26.11-bookworm AS wrap-build
+WORKDIR /src
+COPY go.mod go.sum ./
+COPY cmd/santa-exec-wrap/ ./cmd/santa-exec-wrap/
+ARG TARGETOS=linux
+ARG TARGETARCH
+RUN CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} go build -trimpath -ldflags="-s -w" -o /out/santa-exec-wrap ./cmd/santa-exec-wrap
+
+FROM kalilinux/kali-rolling
+
+# Curated toolkit. kali-rolling ships these in its repos; keep the list tight so
+# the image stays a "thin" Kali, not the 10GB+ everything metapackage.
+RUN set -eux; \
+    export DEBIAN_FRONTEND=noninteractive; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends \
+      bash ca-certificates curl wget git jq python3 python3-pip perl \
+      dnsutils iputils-ping netcat-traditional openssh-client procps \
+      nmap \
+      sqlmap nikto whatweb wpscan \
+      gobuster ffuf dirb feroxbuster \
+      nuclei httpx-toolkit katana dalfox \
+      hydra \
+      seclists wordlists; \
+    rm -rf /var/lib/apt/lists/*; \
+    groupadd -g 10001 exec; \
+    useradd -u 10001 -g 10001 -d /home/exec -m -s /bin/bash exec; \
+    mkdir -p /workspace /home/exec; \
+    chown -R 10001:10001 /workspace /home/exec; \
+    find / -xdev -perm /6000 -type f -exec chmod a-s {} +
+
+COPY --from=wrap-build /out/santa-exec-wrap /usr/local/bin/santa-exec-wrap
+RUN chmod 0755 /usr/local/bin/santa-exec-wrap
+
+USER 10001:10001
+WORKDIR /workspace
+ENV HOME=/home/exec \
+    LANG=C.UTF-8 \
+    TERM=xterm
+CMD ["sleep", "infinity"]
