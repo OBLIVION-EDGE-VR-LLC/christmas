@@ -29,7 +29,7 @@ The app is wired to it by default (in `docker-compose.yml` and `.env.example`):
 ```
 SANTA_LLM_PROVIDER=ollama
 SANTA_LLM_BASE_URL=http://ollama:11434
-SANTA_LLM_MODEL=llama3.1:8b
+SANTA_LLM_MODEL=qwen2.5:7b
 SANTA_LLM_PRIVATE_ENDPOINTS=ollama:11434   # lets the model-list fetch reach the private host
 ```
 
@@ -53,14 +53,14 @@ To pull a model **after** the fact instead of baking it in, build with `SANTA_OL
 (empty) to skip the bake, then — once, while the container still has network — run:
 
 ```bash
-docker compose run --rm ollama ollama pull llama3.1:8b
+docker compose run --rm ollama ollama pull qwen2.5:7b
 ```
 
 (The pulled model persists in the `ollama-models` volume.)
 
 ## GPU acceleration (optional)
 
-CPU works by default. `llama3.1:8b` fits comfortably in ~12 GB of VRAM. On a host with the
+CPU works by default. `qwen2.5:7b` fits comfortably in ~12 GB of VRAM. On a host with the
 **NVIDIA Container Toolkit**, bring the stack up with the GPU overlay:
 
 ```bash
@@ -88,8 +88,8 @@ docker compose exec saintnick wget -qO- http://ollama:11434/api/tags
 
 ## Troubleshooting
 
-- **First build is slow / large.** Expected: the build pulls the model (~5 GB for
-  `llama3.1:8b`). Subsequent starts reuse the baked image and the `ollama-models` volume.
+- **First build is slow / large.** Expected: the build pulls the model (~4.7 GB for
+  `qwen2.5:7b`). Subsequent starts reuse the baked image and the `ollama-models` volume.
 - **"model not found" at runtime.** The bake was skipped (empty `SANTA_OLLAMA_MODEL`) and no
   manual pull was done. Run the `docker compose run --rm ollama ollama pull …` step above while
   the container still has network, or rebuild with the model name set.

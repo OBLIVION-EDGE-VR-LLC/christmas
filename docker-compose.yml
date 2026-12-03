@@ -60,7 +60,7 @@ services:
       # Default inference is the offline `ollama` sidecar (see the ollama service
       # below). Override any of these in .env to point at a different provider.
       SANTA_LLM_PROVIDER: ${SANTA_LLM_PROVIDER:-ollama}
-      SANTA_LLM_MODEL: ${SANTA_LLM_MODEL:-llama3.1:8b}
+      SANTA_LLM_MODEL: ${SANTA_LLM_MODEL:-qwen2.5:7b}
       SANTA_LLM_BASE_URL: ${SANTA_LLM_BASE_URL:-http://ollama:11434}
       SANTA_LLM_PROXY: ${SANTA_LLM_PROXY:-}
       # Exact host:port list the model-list fetch may reach on private addresses.
@@ -155,7 +155,7 @@ services:
       context: .
       dockerfile: Dockerfile.ollama
       args:
-        SANTA_OLLAMA_MODEL: ${SANTA_OLLAMA_MODEL:-llama3.1:8b}
+        SANTA_OLLAMA_MODEL: ${SANTA_OLLAMA_MODEL:-qwen2.5:7b}
     image: saintnick-ollama:local
     networks:
       - ollama-net

@@ -61,11 +61,11 @@ git clone -b saint-nick-rebrand https://github.com/OBLIVION-EDGE-VR-LLC/christma
 cd saint-nick
 cp .env.example .env            # set POSTGRES_PASSWORD — no LLM key needed
 docker compose up -d --build    # app + PostgreSQL + the bundled offline Ollama
-                                # (first build pulls the ~5 GB llama3.1:8b model)
+                                # (first build pulls the ~4.7 GB qwen2.5:7b model)
 ```
 
 **Inference runs offline out of the box.** A bundled **Ollama** container ships with
-`llama3.1:8b` baked in and sits on an internal, no-egress network — no API key, no
+`qwen2.5:7b` baked in and sits on an internal, no-egress network — no API key, no
 outbound connection. Point it at your own Anthropic/OpenAI-compatible endpoint any time in
 **North Pole → LLM**. On a GPU host, add the overlay:
 `docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d --build`.

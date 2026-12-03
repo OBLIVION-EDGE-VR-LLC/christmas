@@ -8,11 +8,11 @@
 # Pin SANTA_OLLAMA_TAG / SANTA_OLLAMA_MODEL to change the engine or model.
 # If a build-time pull is not possible in your environment, build with
 # SANTA_OLLAMA_MODEL= (empty) to skip the bake, then, once, while the ollama
-# container still has network, run:  docker compose run --rm ollama ollama pull llama3.1:8b
+# container still has network, run:  docker compose run --rm ollama ollama pull qwen2.5:7b
 ARG SANTA_OLLAMA_TAG=0.5.7
 FROM ollama/ollama:${SANTA_OLLAMA_TAG}
 
-ARG SANTA_OLLAMA_MODEL=llama3.1:8b
+ARG SANTA_OLLAMA_MODEL=qwen2.5:7b
 ENV SANTA_OLLAMA_MODEL=${SANTA_OLLAMA_MODEL}
 
 # ollama pull talks to a running daemon, so start one in the same layer, wait

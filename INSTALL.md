@@ -2,7 +2,7 @@
 
 Saint Nick is self-hosted. The supported setup is Docker Compose, which starts Saint Nick, PostgreSQL,
 and a **bundled offline Ollama** inference container together. **No LLM API key is required** — the
-Ollama container ships with `llama3.1:8b` baked in and runs on an internal, no-egress network, so
+Ollama container ships with `qwen2.5:7b` baked in and runs on an internal, no-egress network, so
 exploration works out of the box with no internet. You can point it at your own
 Anthropic/OpenAI-compatible endpoint later in **North Pole → LLM**.
 
@@ -23,8 +23,8 @@ Anthropic/OpenAI-compatible endpoint later in **North Pole → LLM**.
   existing database.
 - **No LLM API key needed** — the bundled Ollama container provides offline inference by default.
   To use a hosted model instead, set a key in `.env` or later in **North Pole → LLM**.
-- Disk and bandwidth for the first build: the Ollama image bakes in the `llama3.1:8b` model
-  (~5 GB download at build time; the running container then needs no network).
+- Disk and bandwidth for the first build: the Ollama image bakes in the `qwen2.5:7b` model
+  (~4.7 GB download at build time; the running container then needs no network).
 - A GPU is optional. CPU inference works; for an NVIDIA GPU add `docker-compose.gpu.yml` (see
   [Offline inference](docs/offline-inference.md)).
 - Ports 8787 (console) and 8788 (recording proxy) free on the host.
