@@ -41,6 +41,10 @@ RUN set -eux; \
     chown -R 10001:10001 /workspace /home/exec; \
     find / -xdev -perm /6000 -type f -exec chmod a-s {} +
 
+# Kali packages ProjectDiscovery httpx as `httpx-toolkit` (the `httpx` name is
+# taken by python3-httpx). Expose it under the name the skills/scripts use.
+RUN ln -sf /usr/bin/httpx-toolkit /usr/local/bin/httpx
+
 COPY --from=wrap-build /out/santa-exec-wrap /usr/local/bin/santa-exec-wrap
 RUN chmod 0755 /usr/local/bin/santa-exec-wrap
 
