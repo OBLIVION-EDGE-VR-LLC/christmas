@@ -15,14 +15,27 @@ FROM ollama/ollama:${SANTA_OLLAMA_TAG}
 ARG SANTA_OLLAMA_MODEL=qwen2.5:7b
 ENV SANTA_OLLAMA_MODEL=${SANTA_OLLAMA_MODEL}
 
+# This Ollama (0.5.7) predates OLLAMA_CONTEXT_LENGTH (added in 0.5.13), so that
+# env var is IGNORED and the server falls back to a 2048-token context. That
+# truncates the agents' ~16K planner prompt down to 2048 tokens (keep=4), which
+# shreds the planning instructions + tool schemas and makes the model emit prose
+# instead of structured tool calls — the planner then loops forever with no
+# dispatchable work. The version-agnostic fix is to bake num_ctx into a derived
+# model via a Modelfile (honored on every Ollama version), and serve THAT.
+ARG SANTA_OLLAMA_CTX=24576
+ARG SANTA_OLLAMA_SERVE_MODEL=qwen2.5-7b-24k
+
 # ollama pull talks to a running daemon, so start one in the same layer, wait
-# for it, pull, then stop. The model lands in /root/.ollama and is committed to
-# the image; a fresh named volume mounted there is initialised from it on first
-# run, so the model survives restarts and the container never needs the network.
+# for it, pull the base model, derive the num_ctx variant, then stop. Everything
+# lands in /root/.ollama and is committed to the image; a fresh named volume
+# mounted there is initialised from it on first run, so the models survive
+# restarts and the container never needs the network.
 RUN if [ -n "$SANTA_OLLAMA_MODEL" ]; then \
       ollama serve & pid=$!; \
       for i in $(seq 1 60); do ollama list >/dev/null 2>&1 && break; sleep 1; done; \
       ollama pull "$SANTA_OLLAMA_MODEL"; \
+      printf 'FROM %s\nPARAMETER num_ctx %s\n' "$SANTA_OLLAMA_MODEL" "$SANTA_OLLAMA_CTX" > /tmp/Modelfile.ctx; \
+      ollama create "$SANTA_OLLAMA_SERVE_MODEL" -f /tmp/Modelfile.ctx; \
       kill "$pid" 2>/dev/null || true; \
       wait "$pid" 2>/dev/null || true; \
     fi

@@ -60,7 +60,9 @@ services:
       # Default inference is the offline `ollama` sidecar (see the ollama service
       # below). Override any of these in .env to point at a different provider.
       SANTA_LLM_PROVIDER: ${SANTA_LLM_PROVIDER:-ollama}
-      SANTA_LLM_MODEL: ${SANTA_LLM_MODEL:-qwen2.5:7b}
+      # qwen2.5-7b-24k = qwen2.5:7b with num_ctx baked to 24576 (see Dockerfile.ollama);
+      # the big context is what keeps the ~16K planner prompt from being truncated.
+      SANTA_LLM_MODEL: ${SANTA_LLM_MODEL:-qwen2.5-7b-24k}
       SANTA_LLM_BASE_URL: ${SANTA_LLM_BASE_URL:-http://ollama:11434}
       SANTA_LLM_PROXY: ${SANTA_LLM_PROXY:-}
       # Exact host:port list the model-list fetch may reach on private addresses.
@@ -156,15 +158,15 @@ services:
       dockerfile: Dockerfile.ollama
       args:
         SANTA_OLLAMA_MODEL: ${SANTA_OLLAMA_MODEL:-qwen2.5:7b}
+        SANTA_OLLAMA_CTX: ${SANTA_OLLAMA_CONTEXT_LENGTH:-24576}
+        SANTA_OLLAMA_SERVE_MODEL: ${SANTA_LLM_MODEL:-qwen2.5-7b-24k}
     image: saintnick-ollama:local
     environment:
-      # Give Ollama a real context window. It defaults to 2048 tokens, which
-      # TRUNCATES the agents' prompt (system instructions + tool schemas) and
-      # breaks structured tool calls ("model returned plain text"). 8192 leaves
-      # room for the prompt + tool results and fits qwen2.5:7b/14b on ~12 GB VRAM.
-      # NUM_PARALLEL=1 gives the whole window to each request instead of slicing
-      # it into 2048-token-per-slot pieces.
-      OLLAMA_CONTEXT_LENGTH: ${SANTA_OLLAMA_CONTEXT_LENGTH:-8192}
+      # NOTE: OLLAMA_CONTEXT_LENGTH is IGNORED by Ollama < 0.5.13 (this image
+      # pins 0.5.7), so the real context window is set by baking num_ctx into the
+      # served model at build time (SANTA_OLLAMA_CTX in Dockerfile.ollama), NOT
+      # here. These two are kept for when SANTA_OLLAMA_TAG is bumped to >= 0.5.13.
+      OLLAMA_CONTEXT_LENGTH: ${SANTA_OLLAMA_CONTEXT_LENGTH:-24576}
       OLLAMA_NUM_PARALLEL: ${SANTA_OLLAMA_NUM_PARALLEL:-1}
     networks:
       - ollama-net
