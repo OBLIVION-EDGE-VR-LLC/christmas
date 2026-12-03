@@ -157,6 +157,15 @@ services:
       args:
         SANTA_OLLAMA_MODEL: ${SANTA_OLLAMA_MODEL:-qwen2.5:7b}
     image: saintnick-ollama:local
+    environment:
+      # Give Ollama a real context window. It defaults to 2048 tokens, which
+      # TRUNCATES the agents' prompt (system instructions + tool schemas) and
+      # breaks structured tool calls ("model returned plain text"). 8192 leaves
+      # room for the prompt + tool results and fits qwen2.5:7b/14b on ~12 GB VRAM.
+      # NUM_PARALLEL=1 gives the whole window to each request instead of slicing
+      # it into 2048-token-per-slot pieces.
+      OLLAMA_CONTEXT_LENGTH: ${SANTA_OLLAMA_CONTEXT_LENGTH:-8192}
+      OLLAMA_NUM_PARALLEL: ${SANTA_OLLAMA_NUM_PARALLEL:-1}
     networks:
       - ollama-net
     volumes:
